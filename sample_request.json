@@ -1,0 +1,12 @@
+{
+  "athlete": {"id": "a1", "sport": "Cricket", "level": "intermediate", "city": "Pune", "age": 19},
+  "applied_ids": ["o3"],
+  "limit": 5,
+  "opportunities": [
+    {"id": "o1", "title": "Pune Premier Trials", "sport": "Cricket", "level": "intermediate", "city": "Pune", "date": "2027-03-10", "age_min": 16, "age_max": 23},
+    {"id": "o2", "title": "Online Fitness Camp", "sport": "Cricket", "level": "beginner", "city": "online", "date": "2027-04-01"},
+    {"id": "o3", "title": "Already Applied Academy", "sport": "Cricket", "level": "intermediate", "city": "Pune", "date": "2027-03-20"},
+    {"id": "o4", "title": "Football Open Day", "sport": "Football", "level": "intermediate", "city": "Pune", "date": "2027-03-12"},
+    {"id": "o5", "title": "Mumbai Elite Camp", "sport": "Cricket", "level": "professional", "city": "Mumbai", "date": "2027-05-01"}
+  ]
+}
