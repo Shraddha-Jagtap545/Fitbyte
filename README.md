@@ -1,59 +1,50 @@
-# FitByte Recommender (Python)
+# FitByte – Sports Networking Platform
 
-The Python service behind FitByte's **"Recommended for you"** list. Given an athlete's profile and a list of
-opportunities (trials, tournaments, coaching), it ranks the opportunities and explains each match in plain English.
+FitByte is a sports networking platform that connects **athletes** with **sports organizations**.
+Organizations post trials, tournaments and coaching opportunities, and athletes discover the ones that suit them.
+Selected for **Smart India Hackathon 2025**.
 
-## How the ranking works
-**Step 1 – Hard rules** (an opportunity that fails any of these is never shown):
-- the sport must match
-- the opportunity must not be in the past
-- the athlete's age must be inside the opportunity's age range (if the age is known)
-- the athlete must not have applied already
+> **Status:** the Python recommendation service is complete and tested. The Flutter mobile app and the
+> Firebase backend are under development.
 
-**Step 2 – Score out of 100** for the opportunities that pass:
+## The problem
+Talented athletes, especially outside big cities, often miss opportunities because trials and tournaments are
+shared through scattered WhatsApp groups and word of mouth. Organizations, in turn, struggle to reach athletes
+who fit their requirements. FitByte puts both sides in one place.
 
-| Part | Weight | How it is scored |
+## What is built so far: the recommendation service
+A Python service that ranks opportunities for each athlete and explains every match.
+
+1. **Hard rules:** the sport must match, the opportunity must not be in the past, the athlete's age must fit
+   the age range, and the athlete must not have applied already.
+2. **Score out of 100:** skill level (40), location (30), timing (20) and age fit (10).
+3. Each result comes with reasons such as *"Right level (intermediate)"* and *"In your city (Pune)"*.
+
+Example: for a 19-year-old intermediate cricketer in Pune, a trial in Pune at the same level scores 86,
+an online beginner camp scores 56, and a professional-level camp in Mumbai scores 28.
+
+Details and the API format are in [`recommender/README.md`](recommender/README.md).
+
+## Planned features
+**Athletes:** sign up, create a profile, browse and filter opportunities, apply, and get recommendations.
+**Organizations:** sign up, post opportunities, and see who applied.
+
+## Tech stack
+| Part | Technology | Status |
 |---|---|---|
-| Skill level | 40 | Same level = full marks, one level apart = 60%, two apart = 20%, further = 0 |
-| Location | 30 | Same city = full marks, online / any location = 70%, other city = 30% |
-| Timing | 20 | Within 14 days = full marks, then 80%, 50% and 30% as the date gets further away |
-| Age fit | 10 | Full marks if the opportunity has an age range the athlete fits, otherwise half |
+| Recommendation service | Python, Flask, `unittest` (20 tests) | Done |
+| Mobile app | Flutter (Dart) | Planned |
+| Accounts and database | Firebase Authentication, Cloud Firestore | Planned |
 
-Ties are broken by the earlier date, then by id, so results are always in a stable order.
-Each result comes with a list of reasons, for example *"Right level (intermediate)"* and *"In your city (Pune)"*.
-
-## API
-`GET /health` returns `{"status": "ok"}`.
-
-`POST /recommend`
-```json
-{
-  "athlete": {"sport": "Cricket", "level": "intermediate", "city": "Pune", "age": 19},
-  "applied_ids": ["o3"],
-  "limit": 5,
-  "opportunities": [
-    {"id": "o1", "title": "Pune Premier Trials", "sport": "Cricket", "level": "intermediate",
-     "city": "Pune", "date": "2027-03-10", "age_min": 16, "age_max": 23}
-  ]
-}
+## Project structure
 ```
-Response:
-```json
-{"count": 1, "recommendations": [
-  {"id": "o1", "title": "Pune Premier Trials", "score": 86.0, "date": "2027-03-10",
-   "reasons": ["Matches your sport (Cricket)", "Right level (intermediate)", "In your city (Pune)",
-               "In about 3 months", "Fits your age group"]}
-]}
+fitbyte/
+├── recommender/    # Python recommendation service and tests
+└── README.md
 ```
-Levels are `beginner`, `intermediate`, `advanced` or `professional`. Dates use the format `YYYY-MM-DD`.
-Invalid data returns HTTP 400 with a clear message, for example `athlete: level must be one of [...]`.
 
-## Design notes
-- The service is **stateless**: the Flutter app reads opportunities from Firestore and sends them with the
-  request, so the service needs no database credentials.
-- The scoring code (`scoring.py`) is separate from the web layer (`app.py`), which keeps it easy to test.
-- `test_recommender.py` has 20 unit tests covering the rules, the scoring order, tie-breaking, wording and the API errors.
-
-## Files
-`scoring.py` (ranking logic) · `app.py` (Flask API) · `test_recommender.py` (tests) ·
-`sample_request.json` (example input) · `requirements.txt`
+## Roadmap
+- [x] Python recommendation service with tests
+- [ ] Flutter app: authentication and profiles
+- [ ] Opportunities and applications
+- [ ] Connect the app to the recommendation service
